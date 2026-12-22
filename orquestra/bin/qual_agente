@@ -1,0 +1,24 @@
+#!/usr/bin/env python3
+"""qual_agente <usage_pct> <days_left> [--inedito]: suggest an executor tier.
+
+Daily budget rule: limit_today = u0 + (100 - u0) / days_left, where u0 is the
+weekly usage percent now. No account names; the caller maps tiers to executors.
+"""
+import sys
+
+
+def advise(usage: float, days_left: float, unpublished: bool = False) -> str:
+    """Return FREE / CHEAP / PREMIUM / WAIT for the current weekly usage."""
+    if usage >= 95:
+        return "WAIT"
+    limit_today = usage + (100 - usage) / max(days_left, 1)
+    if unpublished:
+        return "CHEAP" if limit_today < 100 else "WAIT"
+    return "FREE" if usage < 40 else "CHEAP" if usage < 80 else "PREMIUM"
+
+
+if __name__ == "__main__":
+    values = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if len(values) != 2:
+        sys.exit(__doc__)
+    print(advise(float(values[0]), float(values[1]), "--inedito" in sys.argv))

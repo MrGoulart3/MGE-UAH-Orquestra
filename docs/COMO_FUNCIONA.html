@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como funciona a orquestração de agentes de IA</title>
+<style>
+  :root { --bg:#f7f8fa; --fg:#1d2330; --card:#fff; --line:#d5dae3; --acc:#1f5fbf; --muted:#4a5365; --warn:#8a4b00; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#12151c; --fg:#e8ebf2; --card:#1b2030; --line:#343c52; --acc:#7db0ff; --muted:#b4bccd; --warn:#ffc27a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 system-ui, sans-serif; }
+  main { max-width:860px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:1.7rem; margin:0 0 .3em; }
+  h2 { font-size:1.2rem; margin:1.8em 0 .5em; border-bottom:2px solid var(--line); padding-bottom:.2em; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .card b { color:var(--acc); }
+  svg { width:100%; height:auto; background:var(--card); border:1px solid var(--line); border-radius:10px; }
+  svg { max-width:420px; display:block; margin:0 auto; }
+  svg text { fill:var(--fg); font:16px system-ui, sans-serif; }
+  .box { fill:var(--card); stroke:var(--acc); stroke-width:1.5; }
+  .free { fill:none; stroke:var(--warn); stroke-width:1.5; stroke-dasharray:5 4; }
+  .arrow { stroke:var(--acc); stroke-width:1.6; fill:none; }
+  .dash { stroke:var(--warn); stroke-width:1.4; fill:none; stroke-dasharray:5 4; }
+  ul.day { list-style:none; padding:0; margin:0; }
+  ul.day li { padding:6px 0 6px 76px; position:relative; border-bottom:1px solid var(--line); }
+  ul.day time { position:absolute; left:0; font-weight:700; color:var(--acc); }
+  .legend { color:var(--muted); font-size:.9rem; }
+  a { color:var(--acc); }
+  @media (max-width:480px) { ul.day li { padding-left:64px; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Como funciona a orquestração de agentes de IA</h1>
+<p>Imagine vários projetos andando ao mesmo tempo, cada um com um assistente de IA próprio. Uma pessoa continua no comando e aprova o que importa. Ferramentas simples, que não usam IA, cuidam do trabalho rotineiro para que o crédito de IA seja gasto só onde é preciso pensar.</p>
+
+<h2>Palavras que aparecem aqui</h2>
+<ul>
+  <li><b>Cluster:</b> um computador compartilhado e potente, usado por várias pessoas para cálculos demorados. Ali existem “vagas” (a sua vez de usar) e regras para não atrapalhar os outros.</li>
+  <li><b>Crédito:</b> a cota de uso que o serviço de IA permite por período (por exemplo, por semana). Quando ela acaba, é preciso esperar renovar. O kit nunca compra mais.</li>
+  <li><b>Reinício barato:</b> fechar a conversa de um agente que terminou uma etapa e abrir outra com um resumo curto (o caderno de continuidade). Assim a conversa não fica enorme e cara. O resumo pode ser montado por um script ou por uma IA, conforme a sua configuração.</li>
+  <li><b>Vigia:</b> um script comum, sem IA, que só olha números (uso, memória, fila) e avisa ou pausa. <b>Agente:</b> uma IA que raciocina e age. O vigia não decide nada de ciência; o agente não fica olhando o relógio.</li>
+</ul>
+
+<h2>As peças</h2>
+<p class="legend">As peças marcadas como opcionais não fazem parte do kit principal: você as usa só se quiser.</p>
+<div class="grid">
+  <div class="card"><b>Coordenador</b><br>Agente central que guarda as regras e repassa as orientações da pessoa para cada projeto.</div>
+  <div class="card"><b>Spaces</b><br>Um espaço por projeto, com sua pasta, suas instruções (CLAUDE.md) e um caderno de continuidade para retomar de onde parou.</div>
+  <div class="card"><b>Agentes</b><br>As IAs que trabalham dentro de cada space, como Claude Code ou Codex.</div>
+  <div class="card"><b>Executores</b><br>Delegação barata: o agente planeja, outro executa a tarefa escrita, e o primeiro confere o resultado. Atenção: o executor roda com os privilégios de quem o chamou; as travas do kit reduzem acidentes, mas não substituem um usuário ou contêiner isolado.</div>
+  <div class="card"><b>Vigias (scripts sem IA)</b><br>Limite de créditos, vagas em clusters, avisos e reinícios. Fazem parte do kit.</div>
+  <div class="card"><b>Portal <i>(opcional)</i></b><br>Projeto à parte: página web para conversar com os agentes, ver limites de uso, planos e arquivos. O kit funciona sem ele.</div>
+  <div class="card"><b>LocalCompute <i>(opcional)</i></b><br>Projeto à parte: mede temperatura, memória e fila de cálculos do seu computador. O kit só consulta essa ferramenta se você a instalar.</div>
+  <div class="card"><b>Aprovação humana</b><br>O plano de um projeto é aprovado por uma pessoa. Ações como publicar, apagar ou gastar são tratadas como “pergunte antes”.</div>
+</div>
+
+<h2>Regra escrita × controle aplicado</h2>
+<ul>
+  <li><b>Controle aplicado pela máquina:</b> o gancho (hook) que bloqueia comandos perigosos no Claude Code, a trava de créditos e o atalho que recusa <code>git push</code> dentro da delegação. Mesmo esses são parciais: só valem para o que passa por eles.</li>
+  <li><b>Regra escrita:</b> instruções nos arquivos CLAUDE.md e nos briefs (“não publique”, “não apague”). O agente deve segui-las, mas nada impede tecnicamente um agente que as ignore. Por isso tudo o que é irreversível pede a sua confirmação, e o ideal é rodar executores em um usuário sem credenciais de envio.</li>
+</ul>
+
+<h2>O desenho geral</h2>
+<svg viewBox="0 0 360 560" role="img" aria-labelledby="t d">
+  <title id="t">Fluxo da orquestração</title>
+  <desc id="d">De cima para baixo: a pessoa usa o Portal (opcional), que fala com o Coordenador. O Coordenador repassa regras a três spaces. Cada space delega a executores. Vigias sem IA, em linha tracejada, cuidam de travas, vagas e reinícios.</desc>
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1f5fbf"/></marker></defs>
+  <rect class="box" x="100" y="10" width="160" height="40" rx="8"/><text x="180" y="36" text-anchor="middle">Pessoa</text>
+  <rect class="box" x="100" y="80" width="160" height="40" rx="8"/><text x="180" y="106" text-anchor="middle">Portal (opcional)</text>
+  <rect class="box" x="100" y="150" width="160" height="40" rx="8"/><text x="180" y="176" text-anchor="middle">Coordenador</text>
+  <rect class="box" x="10" y="230" width="100" height="40" rx="8"/><text x="60" y="256" text-anchor="middle">Space A</text>
+  <rect class="box" x="130" y="230" width="100" height="40" rx="8"/><text x="180" y="256" text-anchor="middle">Space B</text>
+  <rect class="box" x="250" y="230" width="100" height="40" rx="8"/><text x="300" y="256" text-anchor="middle">Space C</text>
+  <rect class="box" x="100" y="320" width="160" height="40" rx="8"/><text x="180" y="346" text-anchor="middle">Executores</text>
+  <path class="arrow" d="M180,50 V80" marker-end="url(#a)"/>
+  <path class="arrow" d="M180,120 V150" marker-end="url(#a)"/>
+  <path class="arrow" d="M150,190 L70,230" marker-end="url(#a)"/>
+  <path class="arrow" d="M180,190 V230" marker-end="url(#a)"/>
+  <path class="arrow" d="M210,190 L290,230" marker-end="url(#a)"/>
+  <path class="arrow" d="M60,270 L140,320" marker-end="url(#a)"/>
+  <path class="arrow" d="M180,270 V320" marker-end="url(#a)"/>
+  <path class="arrow" d="M300,270 L220,320" marker-end="url(#a)"/>
+  <rect class="free" x="10" y="400" width="340" height="140" rx="10"/>
+  <text x="24" y="430">Vigias (scripts sem IA)</text>
+  <text x="24" y="460">travas de crédito</text>
+  <text x="24" y="488">vagas em cluster</text>
+  <text x="24" y="516">reinício barato · avisos</text>
+  <path class="dash" d="M180,400 V362"/>
+  <path class="dash" d="M300,400 V272"/>
+</svg>
+<p class="legend">Setas contínuas: pedidos e respostas. Linhas tracejadas: vigias automáticos que não consomem IA.</p>
+
+<h2>Um dia de uso (horários fictícios)</h2>
+<ul class="day">
+  <li><time>08:00</time> Você abre o Portal e lê o resumo da noite.</li>
+  <li><time>09:00</time> Pede uma revisão: o space escreve o pedido, um executor faz e o agente confere.</li>
+  <li><time>13:00</time> A trava de créditos pausa o trabalho autônomo quando o limite se aproxima.</li>
+  <li><time>15:00</time> Uma vaga no cluster (o computador compartilhado) é liberada por um vigia, sem IA, e o cálculo fica registrado.</li>
+  <li><time>19:00</time> Um space termina a etapa, marca “pronto” e é reiniciado com um resumo curto, para não gastar crédito à toa.</li>
+  <li><time>22:00</time> O modo noturno enfileira cálculos; dúvidas vão para a lista de pendências e esperam por você.</li>
+</ul>
+
+<h2>Regras de ouro</h2>
+<ul>
+  <li>A pessoa aprova o plano; a IA nunca se autoaprova.</li>
+  <li>Reversível: o agente faz e avisa. Irreversível, externo ou com custo: a regra manda perguntar (a confirmação técnica vale só onde há hook).</li>
+  <li>Publicar código, sudo, apagar em massa e comprar créditos não devem acontecer sem ordem explícita; o kit nunca compra créditos.</li>
+  <li>Dados pessoais e segredos ficam fora do repositório; use variáveis de ambiente.</li>
+  <li>Rotina é feita por ferramentas simples; a IA fica com o que exige raciocínio.</li>
+</ul>
+<p>Para montar a sua: <a href="../README.pt-BR.md">README</a> · <a href="MONTAR_ARQUITETURA_CLAUDE.pt-BR.md">guia de montagem</a> · <a href="../INSTRUCOES_PARA_O_CLAUDE.md">instruções para o seu Claude</a>.</p>
+</main>
+</body>
+</html>

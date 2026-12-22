@@ -1,0 +1,13 @@
+.vevn/
+.venv/
+__pycache__/
+*.pyc
+.env
+.omc/
+*.log
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+.denylist.local
+.delegacoes/

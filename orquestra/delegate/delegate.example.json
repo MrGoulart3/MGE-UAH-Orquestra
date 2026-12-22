@@ -1,0 +1,12 @@
+{
+  "_comment": "Copy to $DELEGATE_CONFIG (default ~/.config/mge-orchestra/delegate.json). {model} is substituted; rules+brief go to stdin.",
+  "executors": {
+    "claude-cli": {"cmd": ["claude", "-p", "--model", "{model}"], "model": "sonnet", "env": {}, "fallback": "codex"},
+    "claude-alt-account": {"cmd": ["claude", "-p", "--model", "{model}"], "model": "sonnet",
+                           "env": {"CLAUDE_CONFIG_DIR": "~/.claude-alt"}, "fallback": "codex"},
+    "codex": {"cmd": ["codex", "exec", "-"], "model": "", "env": {}}
+  },
+  "no_quota_patterns": ["usage limit", "rate limit", "quota"],
+  "idle_seconds": 900,
+  "max_seconds": 7200
+}

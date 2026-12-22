@@ -1,0 +1,5 @@
+#!/bin/sh
+# delegar <executor> <brief.md> [--funcao T] [--commit --autorizado "..."] ...
+# English alias: delegate. Thin wrapper around orquestra/delegate/delegate.py.
+here=$(cd "$(dirname "$0")" && pwd)
+exec python3 "$here/../delegate/delegate.py" "$@"
